@@ -1,171 +1,186 @@
-﻿using System.Collections;
+﻿
+using System;
+using System.Collections.Generic;
+using System.Text;
 
-Console.WriteLine("\t \t \t \t \t  Welcome to Expense tracker");
-Console.WriteLine("\t \t \t \t \t...............................");
-int start;
-do
+namespace CinemaBooking
 {
-    Console.WriteLine("Write 1 to run the program or 0 to end the program");
-    start = int.Parse(Console.ReadLine());
-    if (start == 1)
+    class Person
     {
-        ArrayList entries = new ArrayList();
-        int amount = 0;
-        string description = "";
-        string date = "";
-        int totalAmount = 0;
-        do
+        public string Name;
+        public string Username;
+        public string Password;
+        public string Role;
+
+        public bool Login(string username, string password)
         {
-            Console.WriteLine("Type 1,2,3,4 for Add,Edit,Delete,View expense entries respectivly.");
-            int choice = 0;
-            choice = int.Parse(Console.ReadLine());
-
-            switch (choice)
-            {
-                case 1:
-                    Console.WriteLine("Write the description of the new expense that you want to add.");
-                    try
-                    {
-                        description = Console.ReadLine();
-                        if (description.Length == 0)
-                            throw new Exception("Invalid Empty description");
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine(ex.Message);
-                    }
-
-                    try
-                    {
-                        Console.WriteLine("Write the amount you want to add");
-                        amount = int.Parse(Console.ReadLine());
-                        if (amount < 0)
-                            throw new Exception("Invalid Number");
-                    }
-                    catch (FormatException ex)
-                    {
-                        Console.WriteLine(ex.Message);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine(ex.Message);
-                    }
-
-                    Console.WriteLine("Write the date");
-                    date = Console.ReadLine();
-                    if (date.Length != 10 || date[2] != '/' || date[5] != '/')
-                    {
-                        Console.WriteLine("Invalid Date");
-                    }
-
-                    AddExpense(entries, amount, description, date);
-                    totalAmount += amount;
-                    break;
-
-                case 2:
-                    Console.WriteLine("Write 1 to change amount, 2 for description, 3 for date");
-                    int input = int.Parse(Console.ReadLine());
-                    if (input == 1 && entries.Count > 0)
-                    {
-                        int oldAmount = amount;
-                        Console.WriteLine("Write the new value");
-                        amount = int.Parse(Console.ReadLine());
-                        EditExpenseAmount(entries, amount, oldAmount);
-
-                        if (amount < oldAmount) totalAmount -= oldAmount - amount;
-                        else if (amount > oldAmount) totalAmount += amount - oldAmount;
-                    }
-                    else if (input == 2 && entries.Count > 0)
-                    {
-                        string oldDescription = description;
-                        Console.WriteLine("Write the new value");
-                        description = Console.ReadLine();
-                        EditExpenseDescription(entries, description, oldDescription);
-                    }
-                    else if (input == 3 && entries.Count > 0)
-                    {
-                        string oldDate = date;
-                        Console.WriteLine("Write the new value");
-                        date = Console.ReadLine();
-                        EditExpenseDate(entries, date, oldDate);
-                    }
-                    else Console.WriteLine("Invalid input");
-                    break;
-
-                case 3:
-                    Console.WriteLine("Write the amount you want to delete");
-                    int deleteAmount = int.Parse(Console.ReadLine());
-
-                    Console.WriteLine("Write the description you want to delete");
-                    string deleteDescription = Console.ReadLine();
-
-                    Console.WriteLine("Write the date you want to delete");
-                    string deleteDate = Console.ReadLine();
-                    DeleteExpense(entries, deleteAmount, deleteDescription, deleteDate);
-                    break;
-
-                case 4:
-                    ViewExpenses(entries);
-                    break;
-                default:
-                    Console.WriteLine("Invalid!");
-                    break;
-            }
-            Console.WriteLine("Total amount spent = " + totalAmount);
-
-            Console.WriteLine("To end type 0, To continue type any other number.");
-            start = int.Parse(Console.ReadLine());
-
-        } while (start != 0);
+            return username == Username && password == Password;
+        }
     }
 
-
-
-}
-while (start != 0 && start != 1);
-
-
-// Functions
-static ArrayList AddExpense(ArrayList exp, int amount, string description, string date)
-{
-    exp.Add(amount);
-    exp.Add(description);
-    exp.Add(date);
-    return exp;
-
-}
-static ArrayList EditExpenseAmount(ArrayList exp, int amount, int oldAmount)
-{
-    int index = exp.IndexOf(oldAmount);
-    exp[index] = amount;
-    return exp;
-}
-static ArrayList EditExpenseDescription(ArrayList exp, string description, string oldDescription)
-{
-    int index = exp.IndexOf(oldDescription);
-    exp[index] = description;
-    return exp;
-}
-static ArrayList EditExpenseDate(ArrayList exp, string date, string oldDate)
-{
-    int index = exp.IndexOf(oldDate);
-    exp[index] = date;
-    return exp;
-}
-static ArrayList DeleteExpense(ArrayList exp, int amount, string description, string date)
-{
-    exp.Remove(amount);
-    exp.Remove(description);
-    exp.Remove(date);
-    return exp;
-}
-static void ViewExpenses(ArrayList exp)
-{
-    for (int i = 0; i < exp.Count; i++)
+    class Movie
     {
-        Console.Write(exp[i] + " ");
-        if (i % 3 == 0 && i != 0)
-            Console.WriteLine();
+        public string Title;
+        public int Duration;
+        public string Description;
+        public bool[] Seats;
+        public int AvailableSeats;
+
+        public Movie(string title, int duration, string description, int seatCount, int availableSeats)
+        {
+            Title = title;
+            Duration = duration;
+            Description = description;
+            Seats = new bool[seatCount];
+            AvailableSeats = availableSeats;
+            for (int i = 0; i < seatCount; i++)
+            {
+                Seats[i] = i < availableSeats;
+            }
+        }
+
+        public void ShowMovieAndSeats()
+        {
+            Console.WriteLine($"\nالفيلم: {Title} - {Duration} دقيقة");
+            Console.WriteLine($"الوصف: {Description}");
+            Console.WriteLine("المقاعد (true = متاح, false = محجوز):");
+
+            for (int i = 0; i < Seats.Length; i++)
+            {
+                Console.Write(Seats[i] + " ");
+            }
+            Console.WriteLine("\n");
+        }
+
+        public void BookSeat(int seatNumber)
+        {
+            if (seatNumber < 1 || seatNumber > Seats.Length)
+            {
+                Console.WriteLine("رقم كرسي غير صالح!");
+            }
+            else if (!Seats[seatNumber - 1])
+            {
+                Console.WriteLine("الكرسي محجوز بالفعل!");
+            }
+            else
+            {
+                Seats[seatNumber - 1] = false;
+                Console.WriteLine("تم حجز الكرسي بنجاح!");
+            }
+        }
     }
-    Console.WriteLine();
+
+    class Hall
+    {
+        public string Name;
+        public Movie MovieInHall;
+
+        public Hall(string name, Movie movie)
+        {
+            Name = name;
+            MovieInHall = movie;
+        }
+    }
+
+    class Program
+    {
+        static void Main()
+        {
+         
+            Person admin = new Person { Name = "Admin User", Username = "admin", Password = "1234", Role = "Admin" };
+            Person customer = new Person { Name = "Customer User", Username = "user", Password = "1234", Role = "Customer" };
+
+            List<Movie> movies = new List<Movie>
+            {
+                new Movie("الجزيرة", 150,"فيلم أكشن وجريمة", 55, 15),
+                new Movie("كازابلانكا", 140, "فيلم أكشن وجريمة مصري", 60, 12),
+                new Movie("الفيل الأزرق", 130, "فيلم نفسي وتشويق", 52, 18),
+                new Movie("صعيدي في الجامعة الأمريكية", 120, "كوميديا خفيفة", 58, 14),
+                new Movie("اللمبي", 110, "كوميديا شعبية", 54, 16)
+            };
+
+            List<Hall> halls = new List<Hall>
+            {
+                new Hall("قاعة 1", movies[0]),
+                new Hall("قاعة 2", movies[1]),
+                new Hall("قاعة 3", movies[2]),
+                new Hall("قاعة 4", movies[3]),
+                new Hall("قاعة 5", movies[4])
+            };
+
+            Console.Write("ادخل اسم المستخدم: ");
+            string username = Console.ReadLine();
+            Console.Write("ادخل كلمة المرور: ");
+            string password = Console.ReadLine();
+
+            Person currentUser = null;
+            if (admin.Login(username, password)) currentUser = admin;
+            else if (customer.Login(username, password)) currentUser = customer;
+
+            if (currentUser == null)
+            {
+                Console.WriteLine("بيانات الدخول غير صحيحة!");
+                return;
+            }
+
+            if (currentUser.Role == "Admin")
+            {
+                Console.WriteLine("\nمرحبا Admin! (القائمة مبدئية فقط)");
+                Console.WriteLine("1. اضافة فيلم (غير مفعلة حاليا)");
+                Console.WriteLine("2. عرض كل الحجوزات (غير مفعلة حاليا)");
+                Console.WriteLine("3. تسجيل الخروج");
+            }
+            else
+            {
+                Console.WriteLine("\nمرحبا Customer!");
+                Console.WriteLine("القاعات المتاحة:");
+                for (int i = 0; i < halls.Count; i++)
+                {
+                    Console.WriteLine($"{i + 1}. {halls[i].Name} - {halls[i].MovieInHall.Title}");
+                }
+
+                Console.Write("اختر رقم القاعة: ");
+                int hallChoice = Convert.ToInt32(Console.ReadLine());
+
+                if (hallChoice >= 1 && hallChoice <= halls.Count)
+                {
+                    Hall selectedHall = halls[hallChoice - 1];
+                    selectedHall.MovieInHall.ShowMovieAndSeats();
+                    bool operationSuccesful = true;
+
+                    try
+                    {
+                        Console.Write("ادخل (عدد) الكراسي التي تريد حجزها: ");
+                        int numberOfSeats = int.Parse(Console.ReadLine());
+                        Console.Write("ادخل (ارقام) الكراسي التي تريد حجزها: ");
+                        string[] input = Console.ReadLine().Split();
+
+                        int[] seatNum = new int[numberOfSeats];
+                        for (int i = 0; i < seatNum.Length; i++)
+                        {
+                            seatNum[i] = int.Parse(input[i]);
+                            selectedHall.MovieInHall.BookSeat(seatNum[i]);
+                        }
+
+                        
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("الرقم الذي ادخلته غير صحيح");
+                        operationSuccesful = false;
+                    }
+
+                    if (operationSuccesful)
+                    { 
+                        Console.WriteLine("\nحالة المقاعد بعد الحجز:");
+                        selectedHall.MovieInHall.ShowMovieAndSeats(); 
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("رقم القاعة غير صحيح!");
+                }
+            }
+        }
+    }
 }
